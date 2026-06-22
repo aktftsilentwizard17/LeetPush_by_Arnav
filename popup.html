@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LeetPush</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --border: #30363d;
+      --accent: #f7c948;
+      --green: #3fb950;
+      --red: #f85149;
+      --yellow: #d29922;
+      --blue: #58a6ff;
+      --purple: #bc8cff;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 360px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 13px;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.3px;
+    }
+
+    .logo-icon {
+      width: 26px;
+      height: 26px;
+      background: var(--accent);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .settings-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.15s;
+    }
+    .settings-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+    /* ── Views ── */
+    .view { display: none; padding: 16px; }
+    .view.active { display: block; }
+
+    /* ── Problem card ── */
+    .problem-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .problem-number { color: var(--muted); font-size: 11px; margin-bottom: 2px; }
+
+    .problem-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .badge-Easy    { background: rgba(63,185,80,0.15);  color: var(--green);  border: 1px solid rgba(63,185,80,0.3); }
+    .badge-Medium  { background: rgba(210,153,34,0.15); color: var(--yellow); border: 1px solid rgba(210,153,34,0.3); }
+    .badge-Hard    { background: rgba(248,81,73,0.15);  color: var(--red);    border: 1px solid rgba(248,81,73,0.3); }
+    .badge-Unknown { background: rgba(139,148,158,0.15);color: var(--muted);  border: 1px solid var(--border); }
+
+    .meta-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .tag { background: var(--surface2); color: var(--muted); padding: 2px 7px; border-radius: 20px; font-size: 10px; }
+
+    /* ── Marking grid ── */
+    .section-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .marking-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .mark-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+      color: var(--text);
+    }
+
+    .mark-btn .icon { font-size: 18px; display: block; margin-bottom: 4px; }
+    .mark-btn .label { font-size: 11px; color: var(--muted); }
+
+    .mark-btn:hover   { border-color: var(--accent); background: rgba(247,201,72,0.07); }
+    .mark-btn.selected { border-color: var(--accent); background: rgba(247,201,72,0.12); }
+    .mark-btn.selected .label { color: var(--accent); }
+
+    /* ── Category input ── */
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
+
+    input[type="text"], textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="text"]:focus, textarea:focus { border-color: var(--blue); }
+    textarea { resize: vertical; min-height: 60px; }
+
+    /* ── Push button ── */
+    .push-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #0d1117;
+      border: none;
+      border-radius: var(--radius);
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .push-btn:hover { opacity: 0.9; }
+    .push-btn:active { transform: scale(0.98); }
+    .push-btn:disabled { opacity: 0.4; cursor: default; }
+
+    /* ── Status messages ── */
+    .status {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      font-size: 12px;
+      display: none;
+    }
+    .status.success { background: rgba(63,185,80,0.1); border: 1px solid rgba(63,185,80,0.3); color: var(--green); display: block; }
+    .status.error   { background: rgba(248,81,73,0.1);  border: 1px solid rgba(248,81,73,0.3);  color: var(--red);   display: block; }
+    .status.loading { background: var(--surface); border: 1px solid var(--border); color: var(--muted); display: block; }
+
+    /* ── Empty state ── */
+    .empty {
+      text-align: center;
+      padding: 30px 20px;
+      color: var(--muted);
+    }
+    .empty .icon { font-size: 36px; margin-bottom: 12px; }
+    .empty p { font-size: 13px; line-height: 1.5; }
+
+    /* ── Settings view ── */
+    .settings-form .field { margin-bottom: 16px; }
+
+    .save-btn {
+      background: var(--blue);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .save-btn:hover { opacity: 0.85; }
+
+    .hint { font-size: 11px; color: var(--muted); margin-top: 5px; }
+    .hint a { color: var(--blue); text-decoration: none; }
+
+    .back-btn {
+      background: none;
+      border: none;
+      color: var(--blue);
+      cursor: pointer;
+      font-size: 12px;
+      padding: 0;
+      margin-right: 8px;
+    }
+
+    .repo-status {
+      font-size: 11px;
+      margin-top: 6px;
+    }
+    .repo-status.ok { color: var(--green); }
+    .repo-status.err { color: var(--red); }
+
+    /* ── Recent pushes ── */
+    .recent-list { margin-top: 14px; }
+    .recent-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; margin-bottom: 8px; }
+    .recent-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 5px;
+    }
+    .recent-item .r-title { font-size: 12px; font-weight: 500; }
+    .recent-item .r-mark  { font-size: 11px; color: var(--muted); }
+
+    .divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    LeetPush
+  </div>
+  <button class="settings-btn" id="openSettings">⚙ Settings</button>
+</div>
+
+<!-- ── Main View: Push ── -->
+<div class="view active" id="view-main">
+  <div id="no-submission" class="empty" style="display:none">
+    <div class="icon">🎯</div>
+    <p>Submit and get <strong>Accepted</strong> on LeetCode.<br>LeetPush will catch it automatically.</p>
+  </div>
+
+  <div id="submission-form" style="display:none">
+    <div class="problem-card">
+      <div class="problem-number" id="prob-number"></div>
+      <div class="problem-title" id="prob-title">Loading…</div>
+      <div class="meta-row">
+        <span class="badge" id="prob-diff-badge"></span>
+        <span id="prob-lang" class="tag"></span>
+      </div>
+      <div class="meta-row" id="prob-tags-row"></div>
+    </div>
+
+    <!-- Marking -->
+    <div class="section-label">Your Marking</div>
+    <div class="marking-grid" id="marking-grid">
+      <button class="mark-btn" data-mark="easy">
+        <span class="icon">🟢</span><span class="label">Easy</span>
+      </button>
+      <button class="mark-btn" data-mark="medium">
+        <span class="icon">🟡</span><span class="label">Medium</span>
+      </button>
+      <button class="mark-btn" data-mark="hard">
+        <span class="icon">🔴</span><span class="label">Hard</span>
+      </button>
+      <button class="mark-btn" data-mark="revisit">
+        <span class="icon">🔁</span><span class="label">Revisit</span>
+      </button>
+      <button class="mark-btn" data-mark="favorite">
+        <span class="icon">⭐</span><span class="label">Favorite</span>
+      </button>
+      <button class="mark-btn" data-mark="solved">
+        <span class="icon">✅</span><span class="label">Done</span>
+      </button>
+    </div>
+
+    <!-- Category -->
+    <div class="field">
+      <label>Category / Topic</label>
+      <input type="text" id="category-input" placeholder="e.g. Sliding Window, DP, Graphs…" list="category-suggestions" />
+      <datalist id="category-suggestions">
+        <option value="Arrays">
+        <option value="Strings">
+        <option value="Linked Lists">
+        <option value="Trees">
+        <option value="Graphs">
+        <option value="Dynamic Programming">
+        <option value="Backtracking">
+        <option value="Sliding Window">
+        <option value="Two Pointers">
+        <option value="Binary Search">
+        <option value="Heap / Priority Queue">
+        <option value="Stack">
+        <option value="Greedy">
+        <option value="Bit Manipulation">
+        <option value="Math">
+      </datalist>
+    </div>
+
+    <!-- Notes -->
+    <div class="field">
+      <label>Notes <span style="color:var(--muted);font-weight:400;text-transform:none">(optional)</span></label>
+      <textarea id="notes-input" placeholder="Key insight, approach, edge cases…"></textarea>
+    </div>
+
+    <button class="push-btn" id="push-btn">⚡ Push to GitHub</button>
+    <div class="status" id="status-msg"></div>
+  </div>
+
+  <!-- Recent pushes -->
+  <div id="recent-section" class="recent-list" style="display:none">
+    <hr class="divider">
+    <div class="recent-label">Recent Pushes</div>
+    <div id="recent-items"></div>
+  </div>
+</div>
+
+<!-- ── Settings View ── -->
+<div class="view" id="view-settings">
+  <div style="display:flex;align-items:center;margin-bottom:16px">
+    <button class="back-btn" id="back-btn">← Back</button>
+    <span style="font-weight:600;font-size:14px">Settings</span>
+  </div>
+
+  <div class="settings-form">
+    <div class="field">
+      <label>GitHub Personal Access Token</label>
+      <input type="text" id="gh-token" placeholder="ghp_xxxxxxxxxxxx" />
+      <div class="hint">
+        Needs <code>repo</code> scope.
+        <a href="https://github.com/settings/tokens/new?scopes=repo&description=LeetPush" target="_blank">Generate token ↗</a>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>GitHub Repository <span style="font-weight:400;color:var(--muted)">(owner/repo)</span></label>
+      <input type="text" id="gh-repo" placeholder="arnavgarg/leetcode-solutions" />
+      <div id="repo-status" class="repo-status"></div>
+    </div>
+
+    <div class="field">
+      <label>GitHub Username</label>
+      <input type="text" id="gh-username" placeholder="arnavgarg" />
+    </div>
+
+    <button class="save-btn" id="save-settings">Save Settings</button>
+    <div class="status" id="settings-status"></div>
+  </div>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
