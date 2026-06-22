@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LeetPush Dashboard</title>
+<style>
+  :root {
+    --bg:       #0d1117;
+    --surface:  #161b22;
+    --surface2: #21262d;
+    --border:   #30363d;
+    --accent:   #f7c948;
+    --green:    #3fb950;
+    --red:      #f85149;
+    --yellow:   #d29922;
+    --blue:     #58a6ff;
+    --purple:   #bc8cff;
+    --text:     #e6edf3;
+    --muted:    #8b949e;
+    --r:        8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* ── Layout ── */
+  .layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 16px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    color: #0d1117;
+  }
+
+  /* Stats strip */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .stat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 10px 12px;
+  }
+
+  .stat-card .num {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 3px;
+  }
+
+  .stat-card .lbl { font-size: 11px; color: var(--muted); }
+
+  /* Filter sections */
+  .filter-section {}
+  .filter-title {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .chip {
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .chip:hover   { border-color: var(--accent); color: var(--text); }
+  .chip.active  { background: var(--accent); color: #0d1117; border-color: var(--accent); font-weight: 600; }
+
+  .category-list { display: flex; flex-direction: column; gap: 4px; max-height: 200px; overflow-y: auto; }
+
+  .cat-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 12px;
+    transition: all 0.15s;
+  }
+
+  .cat-item:hover  { background: var(--surface2); color: var(--text); }
+  .cat-item.active { background: rgba(247,201,72,0.1); color: var(--accent); }
+
+  .cat-count {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 1px 6px;
+    font-size: 10px;
+  }
+
+  .cat-item.active .cat-count { background: rgba(247,201,72,0.2); }
+
+  /* Config panel */
+  .config-panel {
+    margin-top: auto;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+
+  .config-panel input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 7px 10px;
+    font-size: 12px;
+    outline: none;
+    margin-bottom: 6px;
+  }
+
+  .config-panel input:focus { border-color: var(--blue); }
+
+  .load-btn {
+    width: 100%;
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .load-btn:hover { opacity: 0.85; }
+
+  /* ── Main ── */
+  .main { padding: 24px; overflow-y: auto; }
+
+  /* Search + sort bar */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .search-wrap { flex: 1; position: relative; }
+  .search-wrap input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    color: var(--text);
+    padding: 9px 12px 9px 36px;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-wrap input:focus { border-color: var(--blue); }
+  .search-icon {
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .sort-select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    color: var(--text);
+    padding: 9px 12px;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .result-count { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  /* ── Problem grid ── */
+  .problem-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+  }
+
+  .problem-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 14px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .problem-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--border);
+    transition: background 0.15s;
+  }
+
+  .problem-card[data-marking="easy"]::before     { background: var(--green); }
+  .problem-card[data-marking="medium"]::before   { background: var(--yellow); }
+  .problem-card[data-marking="hard"]::before     { background: var(--red); }
+  .problem-card[data-marking="revisit"]::before  { background: var(--blue); }
+  .problem-card[data-marking="favorite"]::before { background: var(--purple); }
+
+  .problem-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .card-number { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .card-title  { font-size: 14px; font-weight: 600; line-height: 1.3; }
+
+  .card-mark {
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-left: 8px;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .badge-Easy   { background: rgba(63,185,80,0.15);  color: var(--green);  border: 1px solid rgba(63,185,80,0.3); }
+  .badge-Medium { background: rgba(210,153,34,0.15); color: var(--yellow); border: 1px solid rgba(210,153,34,0.3); }
+  .badge-Hard   { background: rgba(248,81,73,0.15);  color: var(--red);    border: 1px solid rgba(248,81,73,0.3); }
+  .badge-lang   { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+
+  .tag { background: var(--surface2); color: var(--muted); padding: 2px 7px; border-radius: 20px; font-size: 10px; }
+
+  .card-notes {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* ── Empty / Loading states ── */
+  .placeholder {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .placeholder .icon { font-size: 48px; margin-bottom: 16px; }
+  .placeholder h2 { font-size: 18px; color: var(--text); margin-bottom: 8px; }
+  .placeholder p  { font-size: 13px; line-height: 1.6; max-width: 400px; margin: 0 auto; }
+
+  .loader {
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px; padding: 60px; color: var(--muted);
+  }
+
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Error toast ── */
+  .toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    padding: 12px 16px;
+    border-radius: var(--r);
+    font-size: 13px;
+    z-index: 100;
+    display: none;
+    max-width: 340px;
+  }
+  .toast.error   { background: rgba(248,81,73,0.15); border: 1px solid rgba(248,81,73,0.4); color: var(--red); display: block; }
+  .toast.success { background: rgba(63,185,80,0.15);  border: 1px solid rgba(63,185,80,0.4);  color: var(--green); display: block; }
+
+  /* ── Detail Modal ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    width: 600px;
+    max-width: 95vw;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .modal-close {
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 20px; line-height: 1;
+    transition: color 0.15s;
+  }
+  .modal-close:hover { color: var(--text); }
+
+  .modal-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+
+  .detail-row {
+    display: flex; gap: 8px; margin-bottom: 8px; font-size: 13px;
+  }
+  .detail-row .dl { color: var(--muted); width: 90px; flex-shrink: 0; }
+
+  .code-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 14px;
+    font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-x: auto;
+    white-space: pre;
+    max-height: 300px;
+    overflow-y: auto;
+    margin-top: 10px;
+    color: #c9d1d9;
+  }
+
+  .gh-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--blue);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    margin-top: 12px;
+  }
+  .gh-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">⚡</div>
+      LeetPush
+    </div>
+
+    <!-- Stats -->
+    <div>
+      <div class="filter-title">Overview</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="num" id="stat-total" style="color:var(--accent)">—</div>
+          <div class="lbl">Total Solved</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="stat-revisit" style="color:var(--blue)">—</div>
+          <div class="lbl">Revisit</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="stat-fav" style="color:var(--purple)">—</div>
+          <div class="lbl">Favorites</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="stat-cats" style="color:var(--green)">—</div>
+          <div class="lbl">Categories</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Marking filter -->
+    <div class="filter-section">
+      <div class="filter-title">Marking</div>
+      <div class="filter-chips" id="marking-filters">
+        <div class="chip active" data-marking="all">All</div>
+        <div class="chip" data-marking="easy">🟢 Easy</div>
+        <div class="chip" data-marking="medium">🟡 Medium</div>
+        <div class="chip" data-marking="hard">🔴 Hard</div>
+        <div class="chip" data-marking="revisit">🔁 Revisit</div>
+        <div class="chip" data-marking="favorite">⭐ Favorite</div>
+        <div class="chip" data-marking="solved">✅ Solved</div>
+      </div>
+    </div>
+
+    <!-- Difficulty filter -->
+    <div class="filter-section">
+      <div class="filter-title">LC Difficulty</div>
+      <div class="filter-chips" id="diff-filters">
+        <div class="chip active" data-diff="all">All</div>
+        <div class="chip" data-diff="Easy">Easy</div>
+        <div class="chip" data-diff="Medium">Medium</div>
+        <div class="chip" data-diff="Hard">Hard</div>
+      </div>
+    </div>
+
+    <!-- Category filter -->
+    <div class="filter-section">
+      <div class="filter-title">Category</div>
+      <div class="category-list" id="category-list"></div>
+    </div>
+
+    <!-- GitHub config -->
+    <div class="config-panel">
+      <div class="filter-title" style="margin-bottom:10px">Load from GitHub</div>
+      <input type="text" id="cfg-repo" placeholder="owner/repo" />
+      <input type="text" id="cfg-token" placeholder="GitHub token (optional for public repos)" />
+      <button class="load-btn" id="load-btn">Load Solutions</button>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main class="main">
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search" placeholder="Search by title, tag, note…" />
+      </div>
+      <select class="sort-select" id="sort-select">
+        <option value="number">Sort: Problem #</option>
+        <option value="recent">Sort: Recent</option>
+        <option value="marking">Sort: Marking</option>
+        <option value="title">Sort: Title</option>
+      </select>
+      <span class="result-count" id="result-count"></span>
+    </div>
+
+    <div id="problem-grid-wrap">
+      <div class="placeholder" id="empty-state">
+        <div class="icon">⚡</div>
+        <h2>Your LeetCode Journey</h2>
+        <p>Enter your GitHub repo below and click <strong>Load Solutions</strong> to see all your pushed solutions here.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ── Detail Modal ── -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div style="font-size:11px;color:var(--muted)" id="m-number"></div>
+        <div style="font-size:18px;font-weight:700;margin-top:2px" id="m-title"></div>
+      </div>
+      <button class="modal-close" id="modal-close">✕</button>
+    </div>
+    <div class="modal-tags" id="m-tags"></div>
+    <div class="detail-row"><span class="dl">Difficulty</span><span id="m-diff"></span></div>
+    <div class="detail-row"><span class="dl">Your Marking</span><span id="m-marking"></span></div>
+    <div class="detail-row"><span class="dl">Category</span><span id="m-category"></span></div>
+    <div class="detail-row"><span class="dl">Language</span><span id="m-lang"></span></div>
+    <div class="detail-row"><span class="dl">Runtime</span><span id="m-runtime"></span></div>
+    <div class="detail-row"><span class="dl">Memory</span><span id="m-memory"></span></div>
+    <div class="detail-row"><span class="dl">Submitted</span><span id="m-date"></span></div>
+    <div id="m-notes-wrap" style="margin-top:10px;display:none">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px">Notes</div>
+      <div id="m-notes" style="font-size:13px;line-height:1.6;color:var(--muted)"></div>
+    </div>
+    <a class="gh-link" id="m-gh-link" href="#" target="_blank">View on GitHub ↗</a>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── State ─────────────────────────────────────────────────────────────────
+
+const state = {
+  all: [],
+  filtered: [],
+  activeMarking: "all",
+  activeDiff: "all",
+  activeCategory: "all",
+  search: "",
+  sort: "number",
+};
+
+const markingIcon = {
+  easy: "🟢", medium: "🟡", hard: "🔴",
+  revisit: "🔁", favorite: "⭐", solved: "✅",
+};
+
+// ─── Load from GitHub ───────────────────────────────────────────────────────
+
+document.getElementById("load-btn").addEventListener("click", loadData);
+
+// Check localStorage for saved config
+const savedRepo  = localStorage.getItem("lp_repo")  || "";
+const savedToken = localStorage.getItem("lp_token") || "";
+document.getElementById("cfg-repo").value  = savedRepo;
+document.getElementById("cfg-token").value = savedToken;
+if (savedRepo) loadData();
+
+async function loadData() {
+  const repo  = document.getElementById("cfg-repo").value.trim();
+  const token = document.getElementById("cfg-token").value.trim();
+  if (!repo) { showToast("Enter your GitHub repo (owner/repo)", "error"); return; }
+
+  localStorage.setItem("lp_repo",  repo);
+  localStorage.setItem("lp_token", token);
+
+  const wrap = document.getElementById("problem-grid-wrap");
+  wrap.innerHTML = `<div class="loader"><div class="spinner"></div> Loading solutions…</div>`;
+
+  const headers = { Accept: "application/vnd.github.v3+json" };
+  if (token) headers.Authorization = `token ${token}`;
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/contents/LEETPUSH_INDEX.json`, { headers });
+    if (!res.ok) throw new Error(res.status === 404
+      ? "LEETPUSH_INDEX.json not found. Push at least one solution first."
+      : `GitHub error ${res.status}`);
+
+    const file = await res.json();
+    const decoded = decodeURIComponent(escape(atob(file.content.replace(/\n/g, ""))));
+    state.all = JSON.parse(decoded);
+    buildUI();
+    showToast(`Loaded ${state.all.length} solutions`, "success");
+  } catch (e) {
+    wrap.innerHTML = `<div class="placeholder"><div class="icon">⚠️</div><h2>Couldn't load</h2><p>${e.message}</p></div>`;
+    showToast(e.message, "error");
+  }
+}
+
+// ─── Build UI ──────────────────────────────────────────────────────────────
+
+function buildUI() {
+  updateStats();
+  buildCategoryList();
+  applyFilters();
+}
+
+function updateStats() {
+  const d = state.all;
+  document.getElementById("stat-total").textContent   = d.length;
+  document.getElementById("stat-revisit").textContent = d.filter(x => x.marking === "revisit").length;
+  document.getElementById("stat-fav").textContent     = d.filter(x => x.marking === "favorite").length;
+  const cats = new Set(d.map(x => x.category).filter(Boolean));
+  document.getElementById("stat-cats").textContent = cats.size;
+}
+
+function buildCategoryList() {
+  const catMap = {};
+  state.all.forEach(p => {
+    const c = p.category || "Uncategorized";
+    catMap[c] = (catMap[c] || 0) + 1;
+  });
+
+  const sorted = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+  const list = document.getElementById("category-list");
+  list.innerHTML = `<div class="cat-item active" data-cat="all">All categories <span class="cat-count">${state.all.length}</span></div>`;
+  list.innerHTML += sorted.map(([c, n]) =>
+    `<div class="cat-item" data-cat="${c}">${c} <span class="cat-count">${n}</span></div>`
+  ).join("");
+
+  list.querySelectorAll(".cat-item").forEach(el => {
+    el.addEventListener("click", () => {
+      list.querySelectorAll(".cat-item").forEach(x => x.classList.remove("active"));
+      el.classList.add("active");
+      state.activeCategory = el.dataset.cat;
+      applyFilters();
+    });
+  });
+}
+
+// ─── Filters ───────────────────────────────────────────────────────────────
+
+document.querySelectorAll("#marking-filters .chip").forEach(c => {
+  c.addEventListener("click", () => {
+    document.querySelectorAll("#marking-filters .chip").forEach(x => x.classList.remove("active"));
+    c.classList.add("active");
+    state.activeMarking = c.dataset.marking;
+    applyFilters();
+  });
+});
+
+document.querySelectorAll("#diff-filters .chip").forEach(c => {
+  c.addEventListener("click", () => {
+    document.querySelectorAll("#diff-filters .chip").forEach(x => x.classList.remove("active"));
+    c.classList.add("active");
+    state.activeDiff = c.dataset.diff;
+    applyFilters();
+  });
+});
+
+document.getElementById("search").addEventListener("input", e => {
+  state.search = e.target.value.toLowerCase();
+  applyFilters();
+});
+
+document.getElementById("sort-select").addEventListener("change", e => {
+  state.sort = e.target.value;
+  applyFilters();
+});
+
+function applyFilters() {
+  let data = [...state.all];
+
+  if (state.activeMarking !== "all")
+    data = data.filter(p => p.marking === state.activeMarking);
+
+  if (state.activeDiff !== "all")
+    data = data.filter(p => (p.difficulty || "").toLowerCase() === state.activeDiff.toLowerCase());
+
+  if (state.activeCategory !== "all")
+    data = data.filter(p => (p.category || "Uncategorized") === state.activeCategory);
+
+  if (state.search) {
+    const q = state.search;
+    data = data.filter(p =>
+      (p.title || "").toLowerCase().includes(q) ||
+      (p.slug  || "").toLowerCase().includes(q) ||
+      (p.notes || "").toLowerCase().includes(q) ||
+      (p.tags  || []).some(t => t.toLowerCase().includes(q)) ||
+      (p.number|| "").toString().includes(q)
+    );
+  }
+
+  // Sort
+  if (state.sort === "number")
+    data.sort((a, b) => (parseInt(a.number) || 0) - (parseInt(b.number) || 0));
+  else if (state.sort === "recent")
+    data.sort((a, b) => new Date(b.submittedAt || 0) - new Date(a.submittedAt || 0));
+  else if (state.sort === "title")
+    data.sort((a, b) => (a.title || "").localeCompare(b.title || ""));
+  else if (state.sort === "marking") {
+    const order = { favorite: 0, revisit: 1, hard: 2, medium: 3, easy: 4, solved: 5 };
+    data.sort((a, b) => (order[a.marking] ?? 6) - (order[b.marking] ?? 6));
+  }
+
+  state.filtered = data;
+  renderGrid();
+}
+
+// ─── Render ────────────────────────────────────────────────────────────────
+
+function renderGrid() {
+  const wrap = document.getElementById("problem-grid-wrap");
+  document.getElementById("result-count").textContent = `${state.filtered.length} problems`;
+
+  if (!state.filtered.length) {
+    wrap.innerHTML = `<div class="placeholder"><div class="icon">🔍</div><h2>No matches</h2><p>Try adjusting your filters or search.</p></div>`;
+    return;
+  }
+
+  const grid = document.createElement("div");
+  grid.className = "problem-grid";
+
+  grid.innerHTML = state.filtered.map((p, i) => {
+    const tags = (p.tags || []).slice(0, 3).map(t => `<span class="tag">${t}</span>`).join("");
+    const marking = p.marking || "solved";
+    return `
+      <div class="problem-card" data-marking="${marking}" data-i="${i}">
+        <div class="card-top">
+          <div>
+            <div class="card-number">${p.number ? "#" + p.number : ""}</div>
+            <div class="card-title">${p.title || p.slug}</div>
+          </div>
+          <span class="card-mark">${markingIcon[marking] || "✅"}</span>
+        </div>
+        <div class="card-meta">
+          <span class="badge badge-${p.difficulty || "Unknown"}">${p.difficulty || "?"}</span>
+          ${p.lang ? `<span class="badge badge-lang">${p.lang}</span>` : ""}
+          ${tags}
+        </div>
+        ${p.notes ? `<div class="card-notes">${escapeHtml(p.notes)}</div>` : ""}
+      </div>
+    `;
+  }).join("");
+
+  wrap.innerHTML = "";
+  wrap.appendChild(grid);
+
+  grid.querySelectorAll(".problem-card").forEach(card => {
+    card.addEventListener("click", () => openModal(state.filtered[+card.dataset.i]));
+  });
+}
+
+// ─── Modal ─────────────────────────────────────────────────────────────────
+
+function openModal(p) {
+  const marking = p.marking || "solved";
+  document.getElementById("m-number").textContent   = p.number ? `#${p.number}` : "";
+  document.getElementById("m-title").textContent    = p.title || p.slug;
+  document.getElementById("m-diff").innerHTML       = `<span class="badge badge-${p.difficulty}">${p.difficulty || "Unknown"}</span>`;
+  document.getElementById("m-marking").textContent  = `${markingIcon[marking]} ${marking}`;
+  document.getElementById("m-category").textContent = p.category || "—";
+  document.getElementById("m-lang").textContent     = p.lang || "—";
+  document.getElementById("m-runtime").textContent  = p.runtime || "—";
+  document.getElementById("m-memory").textContent   = p.memory || "—";
+  document.getElementById("m-date").textContent     = p.submittedAt ? new Date(p.submittedAt).toLocaleDateString() : "—";
+
+  const tagsWrap = document.getElementById("m-tags");
+  tagsWrap.innerHTML = (p.tags || []).map(t => `<span class="tag">${t}</span>`).join("");
+
+  const notesWrap = document.getElementById("m-notes-wrap");
+  if (p.notes) {
+    notesWrap.style.display = "block";
+    document.getElementById("m-notes").textContent = p.notes;
+  } else {
+    notesWrap.style.display = "none";
+  }
+
+  const ghLink = document.getElementById("m-gh-link");
+  const repo = localStorage.getItem("lp_repo") || "";
+  ghLink.href = p.filePath
+    ? `https://github.com/${repo}/blob/main/${p.filePath}`
+    : `https://leetcode.com/problems/${p.slug}/`;
+  ghLink.textContent = p.filePath ? "View on GitHub ↗" : "View on LeetCode ↗";
+
+  document.getElementById("modal").classList.add("open");
+}
+
+document.getElementById("modal-close").addEventListener("click", () =>
+  document.getElementById("modal").classList.remove("open"));
+
+document.getElementById("modal").addEventListener("click", e => {
+  if (e.target === document.getElementById("modal"))
+    document.getElementById("modal").classList.remove("open");
+});
+
+// ─── Helpers ───────────────────────────────────────────────────────────────
+
+function showToast(msg, type) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = `toast ${type}`;
+  setTimeout(() => t.className = "toast", 3000);
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+</script>
+</body>
+</html>
